@@ -14,40 +14,52 @@ data class DashboardState(
     val totalOwedToMe: Double = 0.0,
     val totalIowe: Double = 0.0,
     val netBalance: Double = 0.0,
-    val expensesThisMonth: Double = 0.0
+    val expensesThisMonth: Double = 0.0,
+    val incomeThisMonth: Double = 0.0
 )
 
 class DashboardViewModel(private val repo: AppRepository) : ViewModel() {
 
-    // أحسب بداية الشهر ونطاق الوقت مرة واحدة عند الإنشاء
-    private val monthRange: Pair<Long, Long> by lazy {
-        val cal = Calendar.getInstance()
-        cal.set(Calendar.DAY_OF_MONTH, 1)
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-        val from = cal.timeInMillis
-        val to = System.currentTimeMillis()
-        from to to
+    private val monthSnapshot = Calendar.getInstance()
+    private val monthRange: Pair<Long, Long> = run {
+        val start = (monthSnapshot.clone() as Calendar).apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }.timeInMillis
+        val end = (monthSnapshot.clone() as Calendar).apply {
+            set(Calendar.DAY_OF_MONTH, getActualMaximum(Calendar.DAY_OF_MONTH))
+            set(Calendar.HOUR_OF_DAY, 23)
+            set(Calendar.MINUTE, 59)
+            set(Calendar.SECOND, 59)
+            set(Calendar.MILLISECOND, 999)
+        }.timeInMillis
+        start to end
     }
 
-    // ثلاثة flows: ديون لي، ديون عليّ، ومجموع المصروفات لهذا الشهر
-    private val owedFlow = repo.getTotalDebtByType(DebtType.OwedToMe)
-    private val oweFlow = repo.getTotalDebtByType(DebtType.Owe)
-    private val expensesFlow = repo.getTotalExpensesBetween(monthRange.first, monthRange.second)
-
-    // حالة واحدة مشتقة من الثلاثة flows باستخدام combine، محفوظة كـ StateFlow
-    val state: StateFlow<DashboardState> = combine(owedFlow, oweFlow, expensesFlow) { owed, owe, expenses ->
-        DashboardState(
-            totalOwedToMe = owed,
-            totalIowe = owe,
-            netBalance = owed - owe,
-            expensesThisMonth = expenses
-        )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = DashboardState()
+    private val owedFlow = repo.getOutstandingDebtByType(DebtType.OwedToMe)
+    private val oweFlow = repo.getOutstandingDebtByType(DebtType.Owe)
+    private val expensesFlow =
+        repo.getTotalExpensesBetween(monthRange.first, monthRange.second)
+    private val incomeFlow = repo.getTotalIncomeForMonth(
+        monthSnapshot.get(Calendar.MONTH) + 1,
+        monthSnapshot.get(Calendar.YEAR)
     )
+
+    val state: StateFlow<DashboardState> =
+        combine(owedFlow, oweFlow, expensesFlow, incomeFlow) { owed, owe, expenses, income ->
+            DashboardState(
+                totalOwedToMe = owed,
+                totalIowe = owe,
+                netBalance = owed - owe,
+                expensesThisMonth = expenses,
+                incomeThisMonth = income
+            )
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = DashboardState()
+        )
 }
