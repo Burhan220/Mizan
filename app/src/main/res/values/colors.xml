@@ -1,0 +1,9 @@
+<resources>
+    <color name="navy">#101C35</color>
+    <color name="navy_light">#1B2B4B</color>
+    <color name="gold">#D6AD55</color>
+    <color name="white">#FFFFFF</color>
+    <color name="blue_500">#101C35</color>
+    <color name="blue_700">#1B2B4B</color>
+    <color name="teal_200">#D6AD55</color>
+</resources>
