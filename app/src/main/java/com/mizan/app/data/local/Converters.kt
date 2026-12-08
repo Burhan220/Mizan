@@ -27,10 +27,5 @@ class Converters {
     @TypeConverter
     fun toExpenseCategory(value: String?): ExpenseCategory? = value?.let { ExpenseCategory.valueOf(it) }
 
-    // epoch millis passthrough (Room stores Long natively) — keep for clarity
-    @TypeConverter
-    fun fromTimestamp(value: Long?): Long? = value
-
-    @TypeConverter
-    fun toTimestamp(value: Long?): Long? = value
+    // Long timestamps are supported natively by Room; no converter is needed.
 }
