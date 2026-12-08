@@ -3,7 +3,7 @@ name: Build Mizan APK
 on:
   push:
     branches: [ "main" ]
-  workflow_dispatch: # يسمح لك بتشغيل البناء يدوياً بضغطة زر
+  workflow_dispatch:
 
 jobs:
   build:
@@ -19,9 +19,18 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v3
-      # هذا الإجراء سيقوم بإنشاء ملف الـ wrapper تلقائياً إذا لم يكن موجوداً
+    # خطوة جديدة: تحميل Gradle وتوليد الـ Wrapper إذا لم يكن موجودًا
+    - name: Setup Gradle and Generate Wrapper
+      run: |
+        if [ ! -f "gradlew" ]; then
+          echo "Gradle Wrapper not found. Downloading Gradle..."
+          wget -q https://services.gradle.org/distributions/gradle-8.4-bin.zip
+          unzip -q gradle-8.4-bin.zip
+          ./gradle-8.4/bin/gradle wrapper
+          chmod +x gradlew
+        else
+          chmod +x gradlew
+        fi
 
     - name: Build Debug APK
       run: ./gradlew assembleDebug
