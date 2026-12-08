@@ -22,6 +22,10 @@ class ViewModelFactory(private val repository: AppRepository) : ViewModelProvide
             @Suppress("UNCHECKED_CAST")
             return DebtViewModel(repository) as T
         }
+        if (modelClass.isAssignableFrom(CurrencyViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return CurrencyViewModel() as T
+        }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
