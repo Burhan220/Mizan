@@ -1,20 +1,10 @@
 package com.mizan.app.ui.screens
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.Button
-import androidx.compose.material.Divider
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.material.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -27,32 +17,56 @@ import com.mizan.app.viewmodel.ViewModelFactory
 @Composable
 fun ExpensesScreen(onNavigate: (String) -> Unit = {}) {
     val context = LocalContext.current
-    val repo = AppModule.provideRepository(context)
-    val factory = ViewModelFactory(repo)
-    val vm: ExpenseViewModel = viewModel(factory = factory)
-
+    val vm: ExpenseViewModel = viewModel(factory = ViewModelFactory(AppModule.provideRepository(context)))
     val expenses by vm.expenses.collectAsState()
+    var showAdd by remember { mutableStateOf(false) }
+    var amount by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf("") }
+    val total = expenses.sumOf { it.amount }
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text(text = "المصروفات", style = MaterialTheme.typography.h5)
-        Spacer(modifier = Modifier.height(12.dp))
-
-        LazyColumn(modifier = Modifier.weight(1f)) {
-            items(expenses) { expense: Expense ->
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = expense.category.name, style = MaterialTheme.typography.subtitle1)
-                        Text(text = expense.notes ?: "", style = MaterialTheme.typography.body2)
+    Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Text("المصروفات", style = MaterialTheme.typography.h5)
+        Spacer(Modifier.height(8.dp))
+        Text("إجمالي المصروفات المسجلة: %.2f".format(total))
+        Spacer(Modifier.height(12.dp))
+        LazyColumn(Modifier.weight(1f)) {
+            items(expenses, key = { it.id }) { expense ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text(expense.category.name, style = MaterialTheme.typography.subtitle1)
+                        Text(expense.notes.orEmpty(), style = MaterialTheme.typography.body2)
                     }
-                    Text(text = "%.2f".format(expense.amount))
+                    Text("%.2f".format(expense.amount))
+                    TextButton(onClick = { vm.deleteExpense(expense) }) { Text("حذف") }
                 }
                 Divider()
             }
         }
-
-        Spacer(modifier = Modifier.height(12.dp))
-        Button(onClick = { /* مستقبلًا: فتح حوار إضافة مصروف */ }) {
-            Text(text = "إضافة مصروف")
+        Button(onClick = { amount = ""; notes = ""; showAdd = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("إضافة مصروف")
         }
+    }
+
+    if (showAdd) {
+        AlertDialog(
+            onDismissRequest = { showAdd = false },
+            title = { Text("مصروف جديد") },
+            text = {
+                Column {
+                    OutlinedTextField(amount, { amount = it }, label = { Text("المبلغ") }, singleLine = true)
+                    OutlinedTextField(notes, { notes = it }, label = { Text("البيان (اختياري)") })
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val value = amount.toDoubleOrNull()
+                    if (value != null && value > 0.0) {
+                        vm.addExpense(Expense(amount = value, date = System.currentTimeMillis(), notes = notes.ifBlank { null }))
+                        showAdd = false
+                    }
+                }) { Text("حفظ") }
+            },
+            dismissButton = { TextButton(onClick = { showAdd = false }) { Text("إلغاء") } }
+        )
     }
 }
