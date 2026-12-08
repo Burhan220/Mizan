@@ -19,11 +19,10 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    # هذه الخطوة تقوم بتثبيت Gradle على السيرفر تلقائياً
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v3
 
-    # نستخدم أمر gradle مباشرة بدون ./gradlew
+    # نستخدم gradle مباشرة (بدون نقطة أو سلاش) لتجاوز مشكلة الملف المفقود
     - name: Build Debug APK
       run: gradle assembleDebug --stacktrace
 
