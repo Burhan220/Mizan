@@ -5,9 +5,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.material.lightColors
 
 private val LightColors = lightColors(
-    primary = Blue500,
-    primaryVariant = Blue700,
-    secondary = Teal200
+    primary = Navy,
+    primaryVariant = NavyLight,
+    secondary = Gold,
+    background = Background,
+    surface = SurfaceColor,
+    error = ErrorColor
 )
 
 @Composable
