@@ -19,17 +19,14 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    # توليد الـ Wrapper تلقائياً
-    - name: Generate Gradle Wrapper
-      run: |
-        gradle wrapper --gradle-version 8.4
-        chmod +x gradlew
+    # هذه الخطوة تقوم بتثبيت Gradle على السيرفر تلقائياً
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@v3
 
-    # بناء التطبيق
+    # نستخدم أمر gradle مباشرة بدون ./gradlew
     - name: Build Debug APK
-      run: ./gradlew assembleDebug --stacktrace
+      run: gradle assembleDebug --stacktrace
 
-    # رفع ملف الـ APK
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
