@@ -19,8 +19,17 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Make gradlew executable
-      run: chmod +x ./gradlew
+    - name: Setup Gradle Environment
+      uses: gradle/actions/setup-gradle@v3
+
+    # 💡 هذه الخطوة السحرية: إذا لم يجد gradlew، سيقوم بإنشائه فوراً
+    - name: Ensure Gradle Wrapper exists
+      run: |
+        if [ ! -f "gradlew" ]; then
+          echo "gradlew not found, generating it..."
+          gradle wrapper --gradle-version 8.4
+          chmod +x gradlew
+        fi
 
     - name: Build Debug APK
       run: ./gradlew assembleDebug --stacktrace
