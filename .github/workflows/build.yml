@@ -19,18 +19,14 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Gradle Environment
+    - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v3
 
-    # 💡 هذه الخطوة السحرية: إذا لم يجد gradlew، سيقوم بإنشائه فوراً
-    - name: Ensure Gradle Wrapper exists
-      run: |
-        if [ ! -f "gradlew" ]; then
-          echo "gradlew not found, generating it..."
-          gradle wrapper --gradle-version 8.4
-          chmod +x gradlew
-        fi
+    # هذه الخطوة ستقوم بإنشاء ملف gradlew المفقود تلقائياً
+    - name: Generate Gradle Wrapper
+      run: gradle wrapper --gradle-version 8.4
 
+    # هنا سيتم البناء بنجاح لأن الملف أصبح موجوداً
     - name: Build Debug APK
       run: ./gradlew assembleDebug --stacktrace
 
