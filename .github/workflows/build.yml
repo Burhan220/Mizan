@@ -22,7 +22,7 @@ jobs:
     - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v3
 
-    # نستخدم gradle مباشرة (بدون نقطة أو سلاش) لتجاوز مشكلة الملف المفقود
+    # هنا استخدمنا gradle بدون نقطة أو سلاش
     - name: Build Debug APK
       run: gradle assembleDebug --stacktrace
 
