@@ -32,6 +32,24 @@ interface DebtDao {
     @Query("SELECT * FROM debts WHERE id = :id")
     suspend fun getDebtById(id: Long): Debt?
 
-    @Query("SELECT SUM(principal) FROM debts WHERE type = :type")
-    fun getTotalByType(type: String): Flow<Double?>
+    /**
+     * Returns the unpaid balance, not the original principal.
+     * Overpayments are capped at zero so they cannot create a negative debt.
+     */
+    @Query("""
+        SELECT COALESCE(SUM(
+            CASE
+                WHEN d.principal - COALESCE(
+                    (SELECT SUM(p.amount) FROM payments p WHERE p.debtId = d.id), 0
+                ) > 0
+                THEN d.principal - COALESCE(
+                    (SELECT SUM(p.amount) FROM payments p WHERE p.debtId = d.id), 0
+                )
+                ELSE 0
+            END
+        ), 0)
+        FROM debts d
+        WHERE d.type = :type
+    """)
+    fun getOutstandingTotalByType(type: String): Flow<Double?>
 }
