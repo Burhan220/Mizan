@@ -20,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mizan.app.di.AppModule
+import com.mizan.app.navigation.Destinations
 import com.mizan.app.viewmodel.DashboardViewModel
 import com.mizan.app.viewmodel.ViewModelFactory
 
@@ -27,19 +28,12 @@ import com.mizan.app.viewmodel.ViewModelFactory
 fun DashboardScreen(onNavigate: (String) -> Unit = {}) {
     val context = LocalContext.current
     val repo = AppModule.provideRepository(context)
-    val factory = ViewModelFactory(repo)
-    val vm: DashboardViewModel = viewModel(factory = factory)
-
+    val vm: DashboardViewModel = viewModel(factory = ViewModelFactory(repo))
     val state by vm.state.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(text = "ميزان", style = MaterialTheme.typography.h5)
         Spacer(modifier = Modifier.height(12.dp))
-
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp)) {
                 Text(text = "صافي الديون: %.2f".format(state.netBalance))
@@ -49,16 +43,15 @@ fun DashboardScreen(onNavigate: (String) -> Unit = {}) {
                 Text(text = "مصروفات هذا الشهر: %.2f".format(state.expensesThisMonth))
             }
         }
-
         Spacer(modifier = Modifier.height(16.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Button(onClick = { onNavigate("debts") }) { Text("الديون") }
-            Button(onClick = { onNavigate("expenses") }) { Text("المصروفات") }
-            Button(onClick = { onNavigate("salary") }) { Text("الدخل") }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Button(onClick = { onNavigate(Destinations.Debts) }) { Text("الديون") }
+            Button(onClick = { onNavigate(Destinations.Expenses) }) { Text("المصروفات") }
+            Button(onClick = { onNavigate(Destinations.Salary) }) { Text("الدخل") }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(onClick = { onNavigate(Destinations.Settings) }, modifier = Modifier.fillMaxWidth()) {
+            Text("الإعدادات والعملات")
         }
     }
 }
