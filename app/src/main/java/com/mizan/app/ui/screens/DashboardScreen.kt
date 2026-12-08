@@ -41,9 +41,10 @@ fun DashboardScreen(onNavigate: (String) -> Unit = {}) {
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(12.dp)) {
-                Text(text = "الرصيد الحالي: %.2f".format(state.netBalance))
-                Text(text = "الديون المستحقة لي: %.2f".format(state.totalOwedToMe))
-                Text(text = "الديون المستحقة عليّ: %.2f".format(state.totalIowe))
+                Text(text = "صافي الديون: %.2f".format(state.netBalance))
+                Text(text = "المتبقي لي: %.2f".format(state.totalOwedToMe))
+                Text(text = "المتبقي عليّ: %.2f".format(state.totalIowe))
+                Text(text = "الدخل هذا الشهر: %.2f".format(state.incomeThisMonth))
                 Text(text = "مصروفات هذا الشهر: %.2f".format(state.expensesThisMonth))
             }
         }
@@ -56,7 +57,7 @@ fun DashboardScreen(onNavigate: (String) -> Unit = {}) {
         ) {
             Button(onClick = { onNavigate("debts") }) { Text("الديون") }
             Button(onClick = { onNavigate("expenses") }) { Text("المصروفات") }
-            Button(onClick = { onNavigate("salary") }) { Text("الراتب") }
+            Button(onClick = { onNavigate("salary") }) { Text("الدخل") }
         }
     }
 }
