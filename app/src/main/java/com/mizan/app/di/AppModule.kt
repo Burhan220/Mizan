@@ -19,7 +19,8 @@ object AppModule {
                 AppDatabase::class.java,
                 "mizan.db"
             )
-                .fallbackToDestructiveMigration()
+                // Never erase a user's financial records automatically.
+                // Add an explicit Room migration whenever the schema changes.
                 .build()
                 .also { database = it }
         }
