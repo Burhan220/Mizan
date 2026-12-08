@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mizan - محاكي التطبيق</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f5f7fa; --card: #ffffff; --primary: #1e88e5; --text: #333;
+            --income: #4caf50; --expense: #f44336; --debt: #ff9800;
+        }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 70px; }
+        .header { background: var(--primary); color: white; padding: 20px; border-radius: 0 0 20px 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .header h1 { font-size: 1.2rem; margin-bottom: 10px; }
+        .header .balance { font-size: 2.5rem; font-weight: 700; }
+        .container { padding: 15px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .card { background: var(--card); padding: 15px; border-radius: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); display: flex; flex-direction: column; align-items: center; }
+        .card.income { border-top: 4px solid var(--income); }
+        .card.expense { border-top: 4px solid var(--expense); }
+        .card.debt { border-top: 4px solid var(--debt); grid-column: span 2; }
+        .card h3 { font-size: 0.9rem; color: #777; margin-bottom: 5px; }
+        .card .amount { font-size: 1.2rem; font-weight: 700; }
+        .section-title { font-weight: 700; margin-bottom: 10px; font-size: 1.1rem; }
+        .transaction { background: var(--card); padding: 15px; border-radius: 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .transaction .info { display: flex; flex-direction: column; }
+        .transaction .desc { font-weight: 600; }
+        .transaction .date { font-size: 0.8rem; color: #888; }
+        .transaction .amount.expense { color: var(--expense); font-weight: 700; }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); }
+        .nav-item { color: #999; text-align: center; font-size: 0.8rem; cursor: pointer; }
+        .nav-item.active { color: var(--primary); font-weight: 700; }
+        .nav-item span { display: block; font-size: 1.5rem; margin-bottom: 2px; }
+        .fab { position: fixed; bottom: 80px; left: 20px; background: var(--primary); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 2rem; box-shadow: 0 4px 10px rgba(30,136,229,0.4); cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>إجمالي الرصيد</h1>
+        <div class="balance">15,450.00 YER</div>
+    </div>
+
+    <div class="container">
+        <div class="grid">
+            <div class="card income">
+                <h3>الدخل (راتب)</h3>
+                <div class="amount" style="color: var(--income)">+ 8,000</div>
+            </div>
+            <div class="card expense">
+                <h3>المصروفات</h3>
+                <div class="amount" style="color: var(--expense)">- 1,200</div>
+            </div>
+            <div class="card debt">
+                <h3>الديون</h3>
+                <div class="amount" style="color: var(--debt)">2,500</div>
+            </div>
+        </div>
+
+        <div class="section-title">آخر العمليات</div>
+        
+        <div class="transaction">
+            <div class="info">
+                <span class="desc">تسوق - بقالة</span>
+                <span class="date">اليوم 10:30 ص</span>
+            </div>
+            <span class="amount expense">- 500 YER</span>
+        </div>
+        
+        <div class="transaction">
+            <div class="info">
+                <span class="desc">فاتورة إنترنت</span>
+                <span class="date">أمس 08:00 م</span>
+            </div>
+            <span class="amount expense">- 200 YER</span>
+        </div>
+
+        <div class="transaction">
+            <div class="info">
+                <span class="desc">راتب الشهر</span>
+                <span class="date">01 ديسمبر</span>
+            </div>
+            <span class="amount" style="color: var(--income); font-weight: 700;">+ 8,000 YER</span>
+        </div>
+    </div>
+
+    <div class="fab">+</div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active"><span>🏠</span> الرئيسية</div>
+        <div class="nav-item"><span>💸</span> المصروفات</div>
+        <div class="nav-item"><span>🤝</span> الديون</div>
+        <div class="nav-item"><span>⚙️</span> الإعدادات</div>
+    </div>
+</body>
+</html>
