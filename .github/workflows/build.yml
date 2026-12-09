@@ -19,14 +19,9 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Setup Gradle
+    - name: Setup Gradle Environment
       uses: gradle/actions/setup-gradle@v3
 
-    # هذه الخطوة ستقوم بإنشاء ملف gradlew المفقود تلقائياً
-    - name: Generate Gradle Wrapper
-      run: gradle wrapper --gradle-version 8.4
-
-    # هنا سيتم البناء بنجاح لأن الملف أصبح موجوداً
     - name: Build Debug APK
       run: ./gradlew assembleDebug --stacktrace
 
