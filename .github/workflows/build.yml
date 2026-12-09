@@ -22,6 +22,14 @@ jobs:
     - name: Setup Gradle Environment
       uses: gradle/actions/setup-gradle@v3
 
+
+    - name: Verify checkout
+      run: |
+        pwd
+        ls -la
+        git log -1 --oneline
+
+
     - name: Build Debug APK
       run: ./gradlew assembleDebug --stacktrace
 
