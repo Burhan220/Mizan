@@ -1,5 +1,5 @@
 package com.mizan.app.ui.screens
-
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
