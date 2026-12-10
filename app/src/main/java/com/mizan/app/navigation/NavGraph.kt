@@ -18,26 +18,23 @@ fun MizanNavGraph(
 ) {
     val factory = ViewModelFactory(repository)
 
-    NavHost(
-        navController = navController, 
-        startDestination = Destinations.DASHBOARD,
-        modifier = modifier
-    ) {
+    NavHost(navController = navController, startDestination = Destinations.DASHBOARD, modifier = modifier) {
         composable(Destinations.DASHBOARD) {
-            val viewModel: DashboardViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
-            DashboardScreen(viewModel)
+            DashboardScreen(onNavigate = { route -> navController.navigate(route) })
         }
         composable(Destinations.EXPENSES) {
-            val viewModel: ExpenseViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
-            ExpensesScreen(viewModel)
+            ExpensesScreen(onNavigate = {})
         }
         composable(Destinations.DEBTS) {
-            val viewModel: DebtViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
-            DebtsScreen(viewModel)
+            DebtsScreen(onNavigate = {})
         }
         composable(Destinations.CURRENCY) {
             val viewModel: CurrencyViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
             CurrencyScreen(viewModel)
+        }
+        // 🔥 إضافة شاشة "حول التطبيق"
+        composable("about") {
+            AboutScreen()
         }
     }
 }
