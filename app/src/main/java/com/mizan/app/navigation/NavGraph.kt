@@ -20,18 +20,17 @@ fun MizanNavGraph(
 
     NavHost(navController = navController, startDestination = Destinations.DASHBOARD, modifier = modifier) {
         composable(Destinations.DASHBOARD) {
-            val viewModel: DashboardViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
-            DashboardScreen(viewModel = viewModel, onNavigate = {}) // أضفنا onNavigate فارغة
+            // لا نمرر viewModel لأن الشاشة تجلبه بنفسها
+            DashboardScreen(onNavigate = {}) 
         }
         composable(Destinations.EXPENSES) {
-            val viewModel: ExpenseViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
-            ExpensesScreen(viewModel = viewModel, onNavigate = {}) // أضفنا onNavigate فارغة
+            ExpensesScreen(onNavigate = {})
         }
         composable(Destinations.DEBTS) {
-            val viewModel: DebtViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
-            DebtsScreen(viewModel = viewModel, onNavigate = {}) // أضفنا onNavigate فارغة
+            DebtsScreen(onNavigate = {})
         }
         composable(Destinations.CURRENCY) {
+            // شاشة العملات هي الوحيدة التي تقبل تمرير الـ viewModel
             val viewModel: CurrencyViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
             CurrencyScreen(viewModel)
         }
