@@ -1,25 +1,19 @@
 package com.mizan.app.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Button
-import androidx.compose.material.Card
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mizan.app.di.AppModule
+import com.mizan.app.navigation.Destinations
 import com.mizan.app.viewmodel.DashboardViewModel
 import com.mizan.app.viewmodel.ViewModelFactory
 
@@ -29,35 +23,36 @@ fun DashboardScreen(onNavigate: (String) -> Unit = {}) {
     val repo = AppModule.provideRepository(context)
     val factory = ViewModelFactory(repo)
     val vm: DashboardViewModel = viewModel(factory = factory)
-
+    
     val state by vm.state.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Text(text = "ميزان", style = MaterialTheme.typography.h5)
-        Spacer(modifier = Modifier.height(12.dp))
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        // العنوان
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text("ميزان", fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            TextButton(onClick = { onNavigate("about") }) { Text("حول التطبيق") }
+        }
+        
+        Spacer(modifier = Modifier.height(16.dp))
 
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(text = "الرصيد الحالي: %.2f".format(state.netBalance))
-                Text(text = "الديون المستحقة لي: %.2f".format(state.totalOwedToMe))
-                Text(text = "الديون المستحقة عليّ: %.2f".format(state.totalIowe))
-                Text(text = "مصروفات هذا الشهر: %.2f".format(state.expensesThisMonth))
+        // بطاقة الرصيد
+        Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("الرصيد الحالي: ${String.format("%.2f", state.netBalance)}", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("الديون المستحقة لي: ${String.format("%.2f", state.totalOwedToMe)}")
+                Text("الديون المستحقة علي: ${String.format("%.2f", state.totalIowe)}")
+                Text("مصروفات هذا الشهر: ${String.format("%.2f", state.expensesThisMonth)}")
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Button(onClick = { onNavigate("debts") }) { Text("الديون") }
-            Button(onClick = { onNavigate("expenses") }) { Text("المصروفات") }
-            Button(onClick = { onNavigate("salary") }) { Text("الراتب") }
+        // أزرار التنقل السريع
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Button(onClick = { onNavigate(Destinations.EXPENSES) }) { Text("المصروفات") }
+            Button(onClick = { onNavigate(Destinations.DEBTS) }) { Text("الديون") }
+            Button(onClick = { onNavigate(Destinations.SALARY) }) { Text("الراتب") }
         }
     }
 }

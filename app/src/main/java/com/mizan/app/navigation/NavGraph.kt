@@ -32,7 +32,6 @@ fun MizanNavGraph(
             val viewModel: CurrencyViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
             CurrencyScreen(viewModel)
         }
-        // 🔥 إضافة شاشة "حول التطبيق"
         composable("about") {
             AboutScreen()
         }

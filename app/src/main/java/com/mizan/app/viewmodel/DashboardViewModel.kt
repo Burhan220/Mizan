@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mizan.app.data.local.entities.DebtType
 import com.mizan.app.repository.AppRepository
+import kotlinx.coroutines.flow.Flow // تمت إضافة هذا الاستيراد
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -19,7 +20,6 @@ data class DashboardState(
 
 class DashboardViewModel(private val repo: AppRepository) : ViewModel() {
 
-    // أحسب بداية الشهر ونطاق الوقت مرة واحدة عند الإنشاء
     private val monthRange: Pair<Long, Long> by lazy {
         val cal = Calendar.getInstance()
         cal.set(Calendar.DAY_OF_MONTH, 1)
@@ -32,11 +32,13 @@ class DashboardViewModel(private val repo: AppRepository) : ViewModel() {
         from to to
     }
 
-    private val owedFlow = repo.getTotalDebtByType(DebtType.OwedToMe)
-    private val oweFlow = repo.getTotalDebtByType(DebtType.Owe)
-    private val expensesFlow = repo.getTotalExpensesBetween(monthRange.first, monthRange.second)
+    // 🔥 الحل السحري: تحديد النوع Flow<Double?> بشكل صريح
+    private val owedFlow: Flow<Double?> = repo.getTotalDebtByType(DebtType.OwedToMe)
+    private val oweFlow: Flow<Double?> = repo.getTotalDebtByType(DebtType.Owe)
+    private val expensesFlow: Flow<Double?> = repo.getTotalExpensesBetween(monthRange.first, monthRange.second)
 
-    val state: StateFlow<DashboardState> = combine(owedFlow, oweFlow, expensesFlow) { owed: Double?, owe: Double?, expenses: Double? ->
+    // إزالة الأنواع من الـ lambda لأن المترجم سيعرفها من الـ Flows أعلاه
+    val state: StateFlow<DashboardState> = combine(owedFlow, oweFlow, expensesFlow) { owed, owe, expenses ->
         val o = owed ?: 0.0
         val w = owe ?: 0.0
         val e = expenses ?: 0.0

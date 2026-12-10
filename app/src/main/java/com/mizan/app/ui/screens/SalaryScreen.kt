@@ -15,6 +15,7 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue // 🔥 السطر السحري المفقود
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -31,7 +32,8 @@ fun SalaryScreen(onNavigate: (String) -> Unit = {}) {
     val factory = ViewModelFactory(repo)
     val vm: SalaryViewModel = viewModel(factory = factory)
 
-    val salaries by vm.salaries.collectAsState()
+    // الآن الكلمة by ستعمل بدون أخطاء
+    val salaries by vm.salaries.collectAsState() 
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(text = "الراتب ومصادر الدخل", style = MaterialTheme.typography.h5)
