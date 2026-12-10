@@ -36,6 +36,6 @@ interface DebtDao {
     @Query("SELECT SUM(principal) FROM debts WHERE type = :type")
     fun getTotalByType(type: String): Flow<Double?>
 
-    @Query("SELECT SUM(amount) FROM debts WHERE type = :type")
+    @Query("SELECT SUM(principal) FROM debts WHERE type = :type")
     fun getTotalDebtByType(type: DebtType): Flow<Double?>
 }
