@@ -6,7 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue // 🔥 الاستيراد المفقود
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -22,17 +22,18 @@ fun ExpensesScreen(onNavigate: (String) -> Unit = {}) {
     val factory = ViewModelFactory(repo)
     val vm: ExpenseViewModel = viewModel(factory = factory)
 
-    val expenses by vm.expenses.collectAsState() // الآن ستعمل بـ without أخطاء
+    // 🔥 الحل الأول: إضافة initial = emptyList()
+    val expenses by vm.expenses.collectAsState(initial = emptyList())
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text("المصروفات", style = MaterialTheme.typography.h5)
+        // 🔥 الحل الثاني: استبدال h5 بـ titleLarge
+        Text("المصروفات", style = MaterialTheme.typography.titleLarge) 
         Spacer(modifier = Modifier.height(10.dp))
         
         LazyColumn {
             items(expenses) { expense ->
                 Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     Column(modifier = Modifier.padding(8.dp)) {
-                        // استخدمنا description بدلاً من notes
                         Text(text = expense.description, style = MaterialTheme.typography.bodyLarge) 
                         Text(text = expense.amount.toString())
                     }
