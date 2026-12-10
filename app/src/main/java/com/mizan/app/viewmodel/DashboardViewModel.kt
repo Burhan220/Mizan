@@ -32,18 +32,19 @@ class DashboardViewModel(private val repo: AppRepository) : ViewModel() {
         from to to
     }
 
-    // ثلاثة flows: ديون لي، ديون عليّ، ومجموع المصروفات لهذا الشهر
     private val owedFlow = repo.getTotalDebtByType(DebtType.OwedToMe)
     private val oweFlow = repo.getTotalDebtByType(DebtType.Owe)
     private val expensesFlow = repo.getTotalExpensesBetween(monthRange.first, monthRange.second)
 
-    // حالة واحدة مشتقة من الثلاثة flows باستخدام combine، محفوظة كـ StateFlow
-    val state: StateFlow<DashboardState> = combine(owedFlow, oweFlow, expensesFlow) { owed, owe, expenses ->
+    val state: StateFlow<DashboardState> = combine(owedFlow, oweFlow, expensesFlow) { owed: Double?, owe: Double?, expenses: Double? ->
+        val o = owed ?: 0.0
+        val w = owe ?: 0.0
+        val e = expenses ?: 0.0
         DashboardState(
-            totalOwedToMe = owed,
-            totalIowe = owe,
-            netBalance = owed - owe,
-            expensesThisMonth = expenses
+            totalOwedToMe = o,
+            totalIowe = w,
+            netBalance = o - w,
+            expensesThisMonth = e
         )
     }.stateIn(
         scope = viewModelScope,

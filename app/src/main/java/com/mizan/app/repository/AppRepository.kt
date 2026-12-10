@@ -1,4 +1,5 @@
 package com.mizan.app.repository
+import com.mizan.app.data.local.entities.DebtType
 
 import com.mizan.app.data.local.AppDatabase
 import com.mizan.app.data.local.dao.DebtWithPayments
@@ -38,4 +39,10 @@ class AppRepository(private val db: AppDatabase) {
 
     // --- الدفعات (Payments) ---
     suspend fun addPayment(payment: Payment) = db.paymentDao().insertPayment(payment)
+
+    fun getTotalExpensesBetween(from: Long, to: Long): Flow<Double?> =
+        db.expenseDao().getTotalExpensesBetween(from, to)
+
+    fun getTotalDebtByType(type: DebtType): Flow<Double?> =
+        db.debtDao().getTotalDebtByType(type)
 }

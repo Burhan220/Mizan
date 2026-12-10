@@ -21,4 +21,7 @@ interface ExpenseDao {
 
     @Query("SELECT SUM(amount) FROM expenses")
     fun getTotalExpenses(): Flow<Double?>
+
+    @Query("SELECT SUM(amount) FROM expenses WHERE date BETWEEN :from AND :to")
+    fun getTotalExpensesBetween(from: Long, to: Long): Flow<Double?>
 }
