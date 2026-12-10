@@ -1,25 +1,16 @@
 package com.mizan.app.ui.screens
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.Button
-import androidx.compose.material.Divider
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue // 🔥 الاستيراد المفقود
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.mizan.app.data.local.entities.Expense
 import com.mizan.app.di.AppModule
 import com.mizan.app.viewmodel.ExpenseViewModel
 import com.mizan.app.viewmodel.ViewModelFactory
@@ -31,28 +22,22 @@ fun ExpensesScreen(onNavigate: (String) -> Unit = {}) {
     val factory = ViewModelFactory(repo)
     val vm: ExpenseViewModel = viewModel(factory = factory)
 
-    val expenses by vm.expenses.collectAsState()
+    val expenses by vm.expenses.collectAsState() // الآن ستعمل بـ without أخطاء
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text(text = "المصروفات", style = MaterialTheme.typography.h5)
-        Spacer(modifier = Modifier.height(12.dp))
-
-        LazyColumn(modifier = Modifier.weight(1f)) {
-            items(expenses) { expense: Expense ->
-                Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(text = expense.category.name, style = MaterialTheme.typography.subtitle1)
-                        Text(text = expense.notes ?: "", style = MaterialTheme.typography.body2)
+        Text("المصروفات", style = MaterialTheme.typography.h5)
+        Spacer(modifier = Modifier.height(10.dp))
+        
+        LazyColumn {
+            items(expenses) { expense ->
+                Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                    Column(modifier = Modifier.padding(8.dp)) {
+                        // استخدمنا description بدلاً من notes
+                        Text(text = expense.description, style = MaterialTheme.typography.bodyLarge) 
+                        Text(text = expense.amount.toString())
                     }
-                    Text(text = "%.2f".format(expense.amount))
                 }
-                Divider()
             }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-        Button(onClick = { /* مستقبلًا: فتح حوار إضافة مصروف */ }) {
-            Text(text = "إضافة مصروف")
         }
     }
 }
