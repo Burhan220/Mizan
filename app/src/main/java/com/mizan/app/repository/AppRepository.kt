@@ -1,6 +1,7 @@
 package com.mizan.app.repository
 
 import com.mizan.app.data.local.AppDatabase
+import com.mizan.app.data.local.dao.DebtWithPayments
 import com.mizan.app.data.local.entities.*
 import kotlinx.coroutines.flow.Flow
 
@@ -15,18 +16,26 @@ class AppRepository(private val db: AppDatabase) {
     // --- المحافظ (Accounts) ---
     fun getAllAccounts(): Flow<List<Account>> = db.accountDao().getAllAccounts()
     suspend fun insertAccount(account: Account) = db.accountDao().insertAccount(account)
-    suspend fun updateAccountBalance(accountId: Long, amount: Double) = db.accountDao().updateBalance(accountId, amount)
+    suspend fun updateAccountBalance(accountId: Long, amount: Double) =
+        db.accountDao().updateBalance(accountId, amount)
 
     // --- التصنيفات (Categories) ---
     fun getAllCategories(): Flow<List<Category>> = db.categoryDao().getAllCategories()
-    fun getCategoriesByType(type: String): Flow<List<Category>> = db.categoryDao().getCategoriesByType(type)
+    fun getCategoriesByType(type: String): Flow<List<Category>> =
+        db.categoryDao().getCategoriesByType(type)
     suspend fun insertCategory(category: Category) = db.categoryDao().insertCategory(category)
 
-    // --- الرواتب (Salaries) - بناءً على الملفات الموجودة ---
+    // --- الرواتب (Salaries) ---
     fun getAllSalaries(): Flow<List<Salary>> = db.salaryDao().getAllSalaries()
     suspend fun insertSalary(salary: Salary) = db.salaryDao().insertSalary(salary)
+    suspend fun addSalary(salary: Salary) = db.salaryDao().insertSalary(salary)
 
     // --- الديون (Debts) ---
-    fun getAllDebts(): Flow<List<Debt>> = db.debtDao().getAllDebts()
+    fun getAllDebtsWithPayments(): Flow<List<DebtWithPayments>> =
+        db.debtDao().getAllDebtsWithPayments()
     suspend fun insertDebt(debt: Debt) = db.debtDao().insertDebt(debt)
+    suspend fun addDebt(debt: Debt) = db.debtDao().insertDebt(debt)
+
+    // --- الدفعات (Payments) ---
+    suspend fun addPayment(payment: Payment) = db.paymentDao().insertPayment(payment)
 }
