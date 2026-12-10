@@ -1,62 +1,43 @@
-package com.mizan.app.ui.screens
+package com.mizan.app.repository
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Button
-import androidx.compose.material.Card
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.runtime.Composable
+import com.mizan.app.data.local.AppDatabase
+import com.mizan.app.data.local.dao.DebtWithPayments
+import com.mizan.app.data.local.entities.*
+import kotlinx.coroutines.flow.Flow
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.mizan.app.di.AppModule
-import com.mizan.app.viewmodel.DashboardViewModel
-import com.mizan.app.viewmodel.ViewModelFactory
 
-@Composable
-fun DashboardScreen(onNavigate: (String) -> Unit = {}) {
-    val context = LocalContext.current
-    val repo = AppModule.provideRepository(context)
-    val factory = ViewModelFactory(repo)
-    val vm: DashboardViewModel = viewModel(factory = factory)
+class AppRepository(private val db: AppDatabase) {
 
-    val state by vm.state.collectAsState()
+    // --- المصروفات (Expenses) ---
+    fun getAllExpenses(): Flow<List<Expense>> = db.expenseDao().getAllExpenses()
+    suspend fun insertExpense(expense: Expense) = db.expenseDao().insertExpense(expense)
+    suspend fun deleteExpense(expense: Expense) = db.expenseDao().deleteExpense(expense)
+    fun getTotalExpenses(): Flow<Double?> = db.expenseDao().getTotalExpenses()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-    ) {
-        Text(text = "ميزان", style = MaterialTheme.typography.h5)
-        Spacer(modifier = Modifier.height(12.dp))
+    // --- المحافظ (Accounts) ---
+    fun getAllAccounts(): Flow<List<Account>> = db.accountDao().getAllAccounts()
+    suspend fun insertAccount(account: Account) = db.accountDao().insertAccount(account)
+    suspend fun updateAccountBalance(accountId: Long, amount: Double) =
+        db.accountDao().updateBalance(accountId, amount)
 
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(12.dp)) {
-                Text(text = "الرصيد الحالي: %.2f".format(state.netBalance))
-                Text(text = "الديون المستحقة لي: %.2f".format(state.totalOwedToMe))
-                Text(text = "الديون المستحقة عليّ: %.2f".format(state.totalIowe))
-                Text(text = "مصروفات هذا الشهر: %.2f".format(state.expensesThisMonth))
-            }
-        }
+    // --- التصنيفات (Categories) ---
+    fun getAllCategories(): Flow<List<Category>> = db.categoryDao().getAllCategories()
+    fun getCategoriesByType(type: String): Flow<List<Category>> =
+        db.categoryDao().getCategoriesByType(type)
+    suspend fun insertCategory(category: Category) = db.categoryDao().insertCategory(category)
 
-        Spacer(modifier = Modifier.height(16.dp))
+    // --- الرواتب (Salaries) ---
+    fun getAllSalaries(): Flow<List<Salary>> = db.salaryDao().getAllSalaries()
+    suspend fun insertSalary(salary: Salary) = db.salaryDao().insertSalary(salary)
+    suspend fun addSalary(salary: Salary) = db.salaryDao().insertSalary(salary)
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Button(onClick = { onNavigate("debts") }) { Text("الديون") }
-            Button(onClick = { onNavigate("expenses") }) { Text("المصروفات") }
-            Button(onClick = { onNavigate("salary") }) { Text("الراتب") }
-        }
-    }
+    // --- الديون (Debts) ---
+    fun getAllDebtsWithPayments(): Flow<List<DebtWithPayments>> =
+        db.debtDao().getAllDebtsWithPayments()
+    suspend fun insertDebt(debt: Debt) = db.debtDao().insertDebt(debt)
+    suspend fun addDebt(debt: Debt) = db.debtDao().insertDebt(debt)
+
+    // --- الدفعات (Payments) ---
+    suspend fun addPayment(payment: Payment) = db.paymentDao().insertPayment(payment)
 }
