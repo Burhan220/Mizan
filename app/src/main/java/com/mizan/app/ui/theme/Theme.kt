@@ -1,21 +1,30 @@
 package com.mizan.app.ui.theme
 
-import androidx.compose.material.MaterialTheme
+import android.app.Activity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.material.lightColors
+import androidx.compose.ui.graphics.Color
 
-private val LightColors = lightColors(
-    primary = Blue500,
-    primaryVariant = Blue700,
-    secondary = Teal200
+private val LightColors = lightColorScheme(
+    primary = PrimaryBlue,
+    secondary = SecondaryBlue,
+    background = BackgroundLight,
+    surface = CardWhite,
+    onPrimary = Color.White,
+    onBackground = TextDark,
+    onSurface = TextDark
 )
 
 @Composable
-fun MizanTheme(content: @Composable () -> Unit) {
+fun MizanTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit
+) {
     MaterialTheme(
-        colors = LightColors,
+        colorScheme = LightColors,
         typography = Typography,
-        shapes = Shapes,
         content = content
     )
 }
