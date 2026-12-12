@@ -1,17 +1,27 @@
 package com.mizan.app.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mizan.app.di.AppModule
+import com.mizan.app.ui.theme.*
 import com.mizan.app.viewmodel.ExpenseViewModel
 import com.mizan.app.viewmodel.ViewModelFactory
 
@@ -22,20 +32,67 @@ fun ExpensesScreen(onNavigate: (String) -> Unit = {}) {
     val factory = ViewModelFactory(repo)
     val vm: ExpenseViewModel = viewModel(factory = factory)
 
-    // 🔥 الحل الأول: إضافة initial = emptyList()
     val expenses by vm.expenses.collectAsState(initial = emptyList())
 
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        // 🔥 الحل الثاني: استبدال h5 بـ titleLarge
-        Text("المصروفات", style = MaterialTheme.typography.titleLarge) 
-        Spacer(modifier = Modifier.height(10.dp))
-        
-        LazyColumn {
-            items(expenses) { expense ->
-                Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                    Column(modifier = Modifier.padding(8.dp)) {
-                        Text(text = expense.description, style = MaterialTheme.typography.bodyLarge) 
-                        Text(text = expense.amount.toString())
+    Scaffold(
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { /* سيتم ربطها لاحقاً */ },
+                containerColor = PrimaryBlue,
+                contentColor = CardWhite
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "إضافة")
+            }
+        },
+        containerColor = BackgroundLight
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(16.dp)
+        ) {
+            Text("المصروفات", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextDark)
+            Spacer(modifier = Modifier.height(16.dp))
+
+            if (expenses.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text("لا توجد مصروفات مسجلة", color = TextGray)
+                }
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(expenses) { expense ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = CardWhite),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(16.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(ExpenseRed.copy(alpha = 0.1f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = ExpenseRed)
+                                }
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(expense.description, fontWeight = FontWeight.Bold, color = TextDark)
+                                    Text("مصروف", fontSize = 12.sp, color = TextGray)
+                                }
+                                Text(
+                                    text = "- ${expense.amount}",
+                                    fontWeight = FontWeight.Bold,
+                                    color = ExpenseRed
+                                )
+                            }
+                        }
                     }
                 }
             }
