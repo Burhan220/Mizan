@@ -3,6 +3,7 @@ package com.mizan.app.ui.theme
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography // 🔥 السطر السحري المفقود
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -24,7 +25,7 @@ fun MizanTheme(
 ) {
     MaterialTheme(
         colorScheme = LightColors,
-        typography = Typography,
+        typography = Typography(), // استخدمنا Material 3 Typography هنا
         content = content
     )
 }
