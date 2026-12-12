@@ -28,6 +28,9 @@ fun MizanNavGraph(
         composable(Destinations.DEBTS) {
             DebtsScreen(onNavigate = {})
         }
+        composable(Destinations.SALARY) {
+            SalaryScreen(onNavigate = {}) // 🔥 إضافة شاشة الراتب هنا
+        }
         composable(Destinations.CURRENCY) {
             val viewModel: CurrencyViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
             CurrencyScreen(viewModel)
