@@ -4,49 +4,40 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mizan.app.data.local.entities.DebtType
 import com.mizan.app.repository.AppRepository
-import kotlinx.coroutines.flow.Flow // تمت إضافة هذا الاستيراد
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.*
 import java.util.Calendar
 
 data class DashboardState(
     val totalOwedToMe: Double = 0.0,
     val totalIowe: Double = 0.0,
     val netBalance: Double = 0.0,
-    val expensesThisMonth: Double = 0.0
+    val expensesThisMonth: Double = 0.0,
+    val totalIncome: Double = 0.0 // أضفنا حقل الدخل
 )
 
 class DashboardViewModel(private val repo: AppRepository) : ViewModel() {
 
-    private val monthRange: Pair<Long, Long> by lazy {
-        val cal = Calendar.getInstance()
-        cal.set(Calendar.DAY_OF_MONTH, 1)
-        cal.set(Calendar.HOUR_OF_DAY, 0)
-        cal.set(Calendar.MINUTE, 0)
-        cal.set(Calendar.SECOND, 0)
-        cal.set(Calendar.MILLISECOND, 0)
-        val from = cal.timeInMillis
-        val to = System.currentTimeMillis()
-        from to to
-    }
+    private val owedFlow = repo.getTotalDebtByType(DebtType.OwedToMe)
+    private val oweFlow = repo.getTotalDebtByType(DebtType.Owe)
+    private val expensesFlow = repo.getTotalExpenses() // نجلب كل المصروفات
+    private val salariesFlow = repo.getAllSalaries() // نجلب كل الرواتب
 
-    // 🔥 الحل السحري: تحديد النوع Flow<Double?> بشكل صريح
-    private val owedFlow: Flow<Double?> = repo.getTotalDebtByType(DebtType.OwedToMe)
-    private val oweFlow: Flow<Double?> = repo.getTotalDebtByType(DebtType.Owe)
-    private val expensesFlow: Flow<Double?> = repo.getTotalExpensesBetween(monthRange.first, monthRange.second)
-
-    // إزالة الأنواع من الـ lambda لأن المترجم سيعرفها من الـ Flows أعلاه
-    val state: StateFlow<DashboardState> = combine(owedFlow, oweFlow, expensesFlow) { owed, owe, expenses ->
+    val state: StateFlow<DashboardState> = combine(owedFlow, oweFlow, expensesFlow, salariesFlow) { owed: Double?, owe: Double?, expenses: Double?, salaries: List<com.mizan.app.data.local.entities.Salary> ->
+        
         val o = owed ?: 0.0
         val w = owe ?: 0.0
         val e = expenses ?: 0.0
+        val totalSalary = salaries.sumOf { it.amount } // جمع كل الرواتب
+
+        // المعادلة الاحترافية للرصيد: (الرواتب - المصروفات) + (المستحق لي - المستحق علي)
+        val finalBalance = (totalSalary - e) + (o - w)
+
         DashboardState(
             totalOwedToMe = o,
             totalIowe = w,
-            netBalance = o - w,
-            expensesThisMonth = e
+            netBalance = finalBalance,
+            expensesThisMonth = e,
+            totalIncome = totalSalary
         )
     }.stateIn(
         scope = viewModelScope,
