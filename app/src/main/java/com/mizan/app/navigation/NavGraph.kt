@@ -1,42 +1,30 @@
 package com.mizan.app.navigation
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import com.mizan.app.ui.screens.*
-import com.mizan.app.viewmodel.*
-import com.mizan.app.repository.AppRepository
+import com.mizan.app.ui.screens.AboutScreen
+import com.mizan.app.ui.screens.AccountsScreen
+import com.mizan.app.ui.screens.CurrencyScreen
+import com.mizan.app.ui.screens.DashboardScreen
+import com.mizan.app.ui.screens.DebtsScreen
+import com.mizan.app.ui.screens.ExpensesScreen
+import com.mizan.app.ui.screens.IncomeScreen
+import com.mizan.app.viewmodel.MainViewModel
 
 @Composable
-fun MizanNavGraph(
-    navController: NavHostController,
-    repository: AppRepository,
-    modifier: Modifier = Modifier
-) {
-    val factory = ViewModelFactory(repository)
-
-    NavHost(navController = navController, startDestination = Destinations.DASHBOARD, modifier = modifier) {
-        composable(Destinations.DASHBOARD) {
-            DashboardScreen(onNavigate = { route -> navController.navigate(route) })
+fun NavGraph(nav: NavHostController, vm: MainViewModel, modifier: Modifier = Modifier) {
+    NavHost(navController = nav, startDestination = Dest.HOME, modifier = modifier) {
+        composable(Dest.HOME) {
+            DashboardScreen(vm, onAccounts = { nav.navigate(Dest.ACCOUNTS) }, onAbout = { nav.navigate(Dest.ABOUT) })
         }
-        composable(Destinations.EXPENSES) {
-            ExpensesScreen(onNavigate = {})
-        }
-        composable(Destinations.DEBTS) {
-            DebtsScreen(onNavigate = {})
-        }
-        composable(Destinations.SALARY) {
-            SalaryScreen(onNavigate = {}) // 🔥 إضافة شاشة الراتب هنا
-        }
-        composable(Destinations.CURRENCY) {
-            val viewModel: CurrencyViewModel = androidx.lifecycle.viewmodel.compose.viewModel(factory = factory)
-            CurrencyScreen(viewModel)
-        }
-        composable("about") {
-            AboutScreen()
-        }
+        composable(Dest.EXPENSES) { ExpensesScreen(vm) }
+        composable(Dest.INCOME) { IncomeScreen(vm) }
+        composable(Dest.DEBTS) { DebtsScreen(vm) }
+        composable(Dest.CURRENCY) { CurrencyScreen(vm) }
+        composable(Dest.ACCOUNTS) { AccountsScreen(vm, onBack = { nav.popBackStack() }) }
+        composable(Dest.ABOUT) { AboutScreen(onBack = { nav.popBackStack() }) }
     }
 }

@@ -5,14 +5,12 @@ import com.mizan.app.data.local.entities.DebtCategory
 import com.mizan.app.data.local.entities.DebtType
 
 class Converters {
-    // DebtType
     @TypeConverter
     fun fromDebtType(value: DebtType?): String? = value?.name
 
     @TypeConverter
     fun toDebtType(value: String?): DebtType? = value?.let { DebtType.valueOf(it) }
 
-    // DebtCategory
     @TypeConverter
     fun fromDebtCategory(value: DebtCategory?): String? = value?.name
 

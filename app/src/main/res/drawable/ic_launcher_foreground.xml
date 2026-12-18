@@ -4,7 +4,18 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#1976D2"
-        android:pathData="M54,30 L78,78 L30,78 Z" />
+    <!-- عمود الميزان -->
+    <path android:fillColor="#D4AF37" android:pathData="M51.5,30h5v40h-5z" />
+    <!-- القاعدة -->
+    <path android:fillColor="#D4AF37" android:pathData="M38,70h32v5H38z" />
+    <!-- العارضة -->
+    <path android:fillColor="#D4AF37" android:pathData="M27,32h54v4H27z" />
+    <!-- الكرة العلوية -->
+    <path android:fillColor="#D4AF37" android:pathData="M54,26m-4,0a4,4 0 1,1 8,0a4,4 0 1,1 -8,0" />
+    <!-- حبال الكفتين -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:pathData="M30,36L22,56M30,36L38,56" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.5" android:pathData="M78,36L70,56M78,36L86,56" />
+    <!-- الكفتان -->
+    <path android:fillColor="#FFFFFF" android:pathData="M19,56h24a12,10 0 0 1 -24,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M67,56h24a12,10 0 0 1 -24,0z" />
 </vector>

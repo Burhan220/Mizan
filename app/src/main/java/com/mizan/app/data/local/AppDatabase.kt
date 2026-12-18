@@ -3,8 +3,18 @@ package com.mizan.app.data.local
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
-import com.mizan.app.data.local.dao.*
-import com.mizan.app.data.local.entities.*
+import com.mizan.app.data.local.dao.AccountDao
+import com.mizan.app.data.local.dao.CategoryDao
+import com.mizan.app.data.local.dao.DebtDao
+import com.mizan.app.data.local.dao.ExpenseDao
+import com.mizan.app.data.local.dao.PaymentDao
+import com.mizan.app.data.local.dao.SalaryDao
+import com.mizan.app.data.local.entities.Account
+import com.mizan.app.data.local.entities.Category
+import com.mizan.app.data.local.entities.Debt
+import com.mizan.app.data.local.entities.Expense
+import com.mizan.app.data.local.entities.Payment
+import com.mizan.app.data.local.entities.Salary
 
 @Database(
     entities = [
@@ -15,7 +25,7 @@ import com.mizan.app.data.local.entities.*
         Account::class,
         Category::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -24,6 +34,6 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun salaryDao(): SalaryDao
     abstract fun debtDao(): DebtDao
     abstract fun paymentDao(): PaymentDao
-    abstract fun accountDao(): AccountDao      // تمت الإضافة
-    abstract fun categoryDao(): CategoryDao    // تمت الإضافة
+    abstract fun accountDao(): AccountDao
+    abstract fun categoryDao(): CategoryDao
 }

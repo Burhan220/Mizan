@@ -1,9 +1,20 @@
 package com.mizan.app.navigation
 
-object Destinations {
-    const val DASHBOARD = "dashboard"
+object Dest {
+    const val HOME = "home"
     const val EXPENSES = "expenses"
+    const val INCOME = "income"
     const val DEBTS = "debts"
     const val CURRENCY = "currency"
-    const val SALARY = "salary"
+    const val ACCOUNTS = "accounts"
+    const val ABOUT = "about"
+
+    // عناصر الشريط السفلي: المسار، العنوان، الأيقونة
+    val bottom = listOf(
+        Triple(HOME, "الرئيسية", "🏠"),
+        Triple(EXPENSES, "المصروفات", "💸"),
+        Triple(INCOME, "الدخل", "💰"),
+        Triple(DEBTS, "الديون", "📒"),
+        Triple(CURRENCY, "العملات", "💱")
+    )
 }

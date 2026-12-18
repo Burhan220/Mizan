@@ -2,6 +2,7 @@ package com.mizan.app.data.local.entities
 
 import androidx.room.Entity
 import androidx.room.ForeignKey
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(
@@ -13,7 +14,8 @@ import androidx.room.PrimaryKey
             childColumns = ["debtId"],
             onDelete = ForeignKey.CASCADE
         )
-    ]
+    ],
+    indices = [Index("debtId")]
 )
 data class Payment(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,

@@ -23,5 +23,6 @@ data class Debt(
     val notes: String? = null,
     val type: DebtType = DebtType.OwedToMe,
     val category: DebtCategory = DebtCategory.Personal,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val currency: String = "YER"
 )
