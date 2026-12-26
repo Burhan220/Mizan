@@ -31,6 +31,17 @@ jobs:
           chmod +x gradlew
         fi
 
+    - name: Download Arabic fonts (if missing)
+      run: |
+        mkdir -p app/src/main/assets/fonts
+        cd app/src/main/assets/fonts
+        base=https://github.com/google/fonts/raw/main/ofl
+        for f in tajawal/Tajawal-Regular tajawal/Tajawal-Bold almarai/Almarai-Regular almarai/Almarai-Bold ibmplexsansarabic/IBMPlexSansArabic-Regular ibmplexsansarabic/IBMPlexSansArabic-Bold; do
+          n=$(basename "$f").ttf
+          if [ ! -s "$n" ]; then curl -fsSL -o "$n" "$base/$f.ttf" || { echo "skip $n"; rm -f "$n"; }; fi
+        done
+        ls -la
+
     - name: Make gradlew executable
       run: chmod +x gradlew
 

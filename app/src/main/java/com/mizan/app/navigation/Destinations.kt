@@ -8,6 +8,7 @@ object Dest {
     const val CURRENCY = "currency"
     const val ACCOUNTS = "accounts"
     const val ABOUT = "about"
+    const val APPEARANCE = "appearance"
 
     // عناصر الشريط السفلي: المسار، العنوان، الأيقونة
     val bottom = listOf(

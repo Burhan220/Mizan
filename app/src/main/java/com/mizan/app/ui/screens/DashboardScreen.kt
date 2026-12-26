@@ -32,7 +32,7 @@ import com.mizan.app.ui.components.monthStart
 import com.mizan.app.viewmodel.MainViewModel
 
 @Composable
-fun DashboardScreen(vm: MainViewModel, onAccounts: () -> Unit, onAbout: () -> Unit) {
+fun DashboardScreen(vm: MainViewModel, onAccounts: () -> Unit, onAbout: () -> Unit, onAppearance: () -> Unit) {
     val accounts by vm.accounts.collectAsState()
     val expenses by vm.expenses.collectAsState()
     val incomes by vm.incomes.collectAsState()
@@ -103,6 +103,7 @@ fun DashboardScreen(vm: MainViewModel, onAccounts: () -> Unit, onAbout: () -> Un
                 Button(onClick = onAccounts, modifier = Modifier.weight(1f)) { Text("المحافظ والحسابات") }
                 OutlinedButton(onClick = onAbout, modifier = Modifier.weight(1f)) { Text("حول التطبيق") }
             }
+            OutlinedButton(onClick = onAppearance, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("🎨 المظهر والخط والألوان") }
         }
     }
 }

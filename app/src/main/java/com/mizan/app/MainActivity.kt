@@ -9,6 +9,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,19 +25,22 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            MizanTheme {
-                MizanApp()
+            val vm: MainViewModel = viewModel()
+            val palette by vm.palette.collectAsState()
+            val font by vm.fontId.collectAsState()
+            val scale by vm.fontScale.collectAsState()
+            MizanTheme(palette, font, scale) {
+                MizanApp(vm)
             }
         }
     }
 }
 
 @Composable
-fun MizanApp() {
+fun MizanApp(vm: MainViewModel) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val route = entry?.destination?.route
-    val vm: MainViewModel = viewModel()
 
     Scaffold(
         bottomBar = {

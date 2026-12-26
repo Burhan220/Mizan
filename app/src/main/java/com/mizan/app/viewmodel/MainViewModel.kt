@@ -1,6 +1,7 @@
 package com.mizan.app.viewmodel
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.mizan.app.MizanApplication
@@ -34,6 +35,27 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         repo.incomes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val debts: StateFlow<List<DebtWithPayments>> =
         repo.debts.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // المظهر (يُحفظ على الجهاز)
+    private val uiPrefs = app.getSharedPreferences("mizan_prefs", Context.MODE_PRIVATE)
+    val palette = MutableStateFlow(uiPrefs.getString("palette", "navygold") ?: "navygold")
+    val fontId = MutableStateFlow(uiPrefs.getString("font", "tajawal") ?: "tajawal")
+    val fontScale = MutableStateFlow(uiPrefs.getFloat("font_scale", 1.0f))
+
+    fun setPalette(id: String) {
+        uiPrefs.edit().putString("palette", id).apply()
+        palette.value = id
+    }
+
+    fun setFont(id: String) {
+        uiPrefs.edit().putString("font", id).apply()
+        fontId.value = id
+    }
+
+    fun setFontScale(v: Float) {
+        uiPrefs.edit().putFloat("font_scale", v).apply()
+        fontScale.value = v
+    }
 
     // العملات
     val rates = MutableStateFlow(currency.rates())
