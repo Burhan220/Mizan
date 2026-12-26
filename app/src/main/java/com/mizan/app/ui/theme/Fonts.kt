@@ -38,10 +38,10 @@ object Fonts {
         val o = all.firstOrNull { it.id == id } ?: return FontFamily.Default
         val reg = o.regular ?: return FontFamily.Default
         if (!exists(context, reg)) return FontFamily.Default
-        val fonts = mutableListOf(Font(context.assets, "fonts/" + reg, FontWeight.Normal))
+        val fonts = mutableListOf(Font("fonts/" + reg, context.assets, FontWeight.Normal))
         val bold = o.bold
         if (bold != null && exists(context, bold)) {
-            fonts.add(Font(context.assets, "fonts/" + bold, FontWeight.Bold))
+            fonts.add(Font("fonts/" + bold, context.assets, FontWeight.Bold))
         }
         return FontFamily(fonts)
     }
